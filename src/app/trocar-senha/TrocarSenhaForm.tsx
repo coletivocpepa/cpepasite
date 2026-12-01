@@ -27,28 +27,20 @@ export default function TrocarSenhaForm() {
 
     setIsLoading(true);
 
-    // 1) limpa a flag de troca obrigatória antes de rotacionar a senha
-    //    (o token atual ainda é válido). Não bloqueia por mais de 8s.
-    try {
-      await Promise.race([
-        supabase.functions
-          .invoke("criar-acesso-blog", { body: { acao: "confirmar_senha" } })
-          .then(({ error: fnError }) => {
-            if (fnError) {
-              console.error("[trocar-senha] confirmar_senha:", fnError.message);
-            }
-          }),
-        new Promise((resolve) => setTimeout(resolve, 8000)),
-      ]);
-    } catch (err) {
-      console.error("[trocar-senha] confirmar_senha:", err);
-    }
-
+    // Primeiro atualiza a senha; só depois libera o acesso ao painel.
+    // Assim, uma falha na troca nunca remove a exigência de senha nova.
     // 2) troca a senha
     const { error: updateError } = await supabase.auth.updateUser({ password });
 
     if (updateError) {
       setError(updateError.message);
+      setIsLoading(false);
+      return;
+    }
+
+    const { error: confirmError } = await supabase.functions.invoke("criar-acesso-blog", { body: { acao: "confirmar_senha" } });
+    if (confirmError) {
+      setError("Sua senha foi atualizada, mas não foi possível concluir a liberação do acesso. Envie novamente ou contate o CPEPA.");
       setIsLoading(false);
       return;
     }
