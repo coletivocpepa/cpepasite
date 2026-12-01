@@ -8,7 +8,7 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 });
 
 interface MatchRequest {
-  responsavel_id: string;
+  access_token: string;
 }
 
 interface Psicanalista {
@@ -52,6 +52,7 @@ function corsHeaders(origin?: string) {
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
+    "Cache-Control": "no-store",
   };
 }
 
@@ -147,19 +148,25 @@ Deno.serve(async (req) => {
     });
   }
 
-  if (!body.responsavel_id) {
-    return new Response(JSON.stringify({ error: "responsavel_id obrigatório" }), {
+  if (!body.access_token || !/^[0-9a-f]{64}$/i.test(body.access_token)) {
+    return new Response(JSON.stringify({ error: "access_token inválido" }), {
       status: 400,
       headers: { ...corsHeaders(req.headers.get("Origin") ?? undefined), "Content-Type": "application/json" },
     });
   }
 
   try {
-    // Busca todas as solicitações do responsável que estão abertas
+    const tokenHashBuffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.access_token));
+    const tokenHash = Array.from(new Uint8Array(tokenHashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const { data: responsavel, error: tokenError } = await supabase.from("responsaveis").select("id").eq("token_acesso_hash", tokenHash).maybeSingle();
+    if (tokenError) throw tokenError;
+    if (!responsavel) return new Response(JSON.stringify({ error: "Link inválido ou expirado" }), { status: 401, headers: { ...corsHeaders(req.headers.get("Origin") ?? undefined), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    const responsavelId = responsavel.id;
+    // Busca apenas solicitações pertencentes ao token validado
     const { data: solicitacoes, error: solError } = await supabase
       .from("solicitacoes")
       .select("id, dia_semana, hora_inicio, hora_fim, modalidade")
-      .eq("responsavel_id", body.responsavel_id)
+      .eq("responsavel_id", responsavelId)
       .eq("status", "aberta");
 
     if (solError) throw solError;

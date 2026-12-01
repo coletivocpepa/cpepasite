@@ -31,7 +31,7 @@ function normalizarHora(value: string): string | null {
   return `${h}:${m}:${s}`;
 }
 
-type RpcResult = { status?: string; codigo?: string; responsavel_id?: string };
+type RpcResult = { status?: string; codigo?: string; access_token?: string };
 
 function erroParaMensagem(codigo: string | undefined): string {
   switch (codigo) {
@@ -135,10 +135,15 @@ export default function SolicitarEscutaForm() {
       registrarEventoFunil("solicitacao_concluida");
 
       // Sucesso - redireciona para página de acompanhamento
-      const responsavelId = resultado.responsavel_id;
-      if (responsavelId) {
+      const accessToken = resultado.access_token;
+      if (accessToken) {
+        try {
+          await supabase.functions.invoke("match-solicitacoes", { body: { access_token: accessToken } });
+        } catch (matchingError) {
+          console.error("[SolicitarEscutaForm] Matching imediato falhou:", matchingError);
+        }
         setState({ status: "redirecting", message: "Redirecionando..." });
-        router.push(`/minhas-solicitacoes?resp=${responsavelId}`);
+        router.push("/minhas-solicitacoes#" + accessToken);
       } else {
         setState({
           status: "success",

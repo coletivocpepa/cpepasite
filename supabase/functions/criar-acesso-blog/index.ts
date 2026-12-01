@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-const SENHA_PADRAO = "123mudar";
+
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
@@ -61,6 +61,8 @@ Deno.serve(async (req) => {
 
     // o próprio usuário confirma a troca de senha no primeiro acesso
     if (acao === "confirmar_senha") {
+      const { data: autor, error: autorError } = await admin.from("psicanalistas").select("id").eq("user_id", userData.user.id).eq("acesso_blog", true).eq("ativo", true).maybeSingle();
+      if (autorError || !autor) return json({ status: "erro", codigo: "sem_permissao" }, 403, origin);
       const { error: err } = await admin.auth.admin.updateUserById(userData.user.id, {
         app_metadata: { must_change_password: false, role: "blog_autor" },
       });
@@ -106,6 +108,8 @@ Deno.serve(async (req) => {
 
     const email = psi.email.toLowerCase();
 
+    const senhaTemporaria = crypto.randomUUID().replace(/-/g, "");
+    // Senha temporária aleatória, exibida uma única vez ao administrador.
     // RESETAR senha de acesso existente
     if (acao === "resetar") {
       if (!psi.user_id) {
@@ -113,7 +117,7 @@ Deno.serve(async (req) => {
       }
 
       const { error: updateAuthError } = await admin.auth.admin.updateUserById(psi.user_id, {
-        password: SENHA_PADRAO,
+        password: senhaTemporaria,
         app_metadata: { must_change_password: true, role: "blog_autor" },
       });
 
@@ -126,14 +130,14 @@ Deno.serve(async (req) => {
         .update({ deve_trocar_senha: true })
         .eq("id", psi.id);
 
-      return json({ status: "ok", acao: "resetar", email }, 200, origin);
+      return json({ status: "ok", acao: "resetar", email, senha_temporaria: senhaTemporaria }, 200, origin);
     }
 
     // CRIAR acesso (ou reutilizar user existente)
     if (psi.user_id) {
       // já tem acesso: trata como reset
       const { error: updateAuthError } = await admin.auth.admin.updateUserById(psi.user_id, {
-        password: SENHA_PADRAO,
+        password: senhaTemporaria,
         app_metadata: { must_change_password: true, role: "blog_autor" },
       });
 
@@ -146,7 +150,7 @@ Deno.serve(async (req) => {
         .update({ acesso_blog: true, deve_trocar_senha: true, acesso_criado_em: new Date().toISOString() })
         .eq("id", psi.id);
 
-      return json({ status: "ok", acao: "resetar", email }, 200, origin);
+      return json({ status: "ok", acao: "resetar", email, senha_temporaria: senhaTemporaria }, 200, origin);
     }
 
     // procura um usuário auth existente com esse e-mail
@@ -158,7 +162,7 @@ Deno.serve(async (req) => {
     if (existente) {
       userId = existente.id;
       const { error: updateAuthError } = await admin.auth.admin.updateUserById(userId, {
-        password: SENHA_PADRAO,
+        password: senhaTemporaria,
         app_metadata: { must_change_password: true, role: "blog_autor" },
       });
       if (updateAuthError) {
@@ -167,7 +171,7 @@ Deno.serve(async (req) => {
     } else {
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email,
-        password: SENHA_PADRAO,
+        password: senhaTemporaria,
         email_confirm: true,
         app_metadata: { must_change_password: true, role: "blog_autor" },
       });
@@ -194,7 +198,7 @@ Deno.serve(async (req) => {
       return json({ status: "erro", codigo: "falha_vincular", detalhe: linkError.message }, 500, origin);
     }
 
-    return json({ status: "ok", acao: "criar", email }, 200, origin);
+    return json({ status: "ok", acao: "criar", email, senha_temporaria: senhaTemporaria }, 200, origin);
   } catch (err) {
     console.error("Erro criar-acesso-blog:", err);
     return json({ status: "erro", codigo: "erro_interno" }, 500, origin);

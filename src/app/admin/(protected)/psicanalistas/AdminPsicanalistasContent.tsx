@@ -319,21 +319,20 @@ export default function AdminPsicanalistasContent({
 
   async function handleAcessoBlog(p: Psicanalista, acao: "criar" | "resetar") {
     if (!p.email) {
-      setError("Este psicanalista não possui e-mail cadastrado.");
+      setError("Este psicanalista nÃ£o possui e-mail cadastrado.");
       return;
     }
 
-    const mensagem =
-      acao === "criar"
-        ? `Criar acesso de blog para "${p.nome}" (${p.email})?\n\nA senha inicial será "123mudar" e deverá ser trocada no primeiro acesso.`
-        : `Resetar a senha de "${p.nome}" para "123mudar"?\n\nO usuário deverá trocá-la no próximo acesso.`;
+    const mensagem = acao === "criar"
+      ? "Criar acesso de blog para \"" + p.nome + "\" (" + p.email + ")? SerÃ¡ gerada uma senha temporÃ¡ria aleatÃ³ria, que deverÃ¡ ser trocada no primeiro acesso."
+      : "Resetar a senha de \"" + p.nome + "\"? SerÃ¡ gerada uma nova senha temporÃ¡ria aleatÃ³ria.";
 
     if (!confirm(mensagem)) return;
 
     setIsLoading(true);
     setError(null);
 
-    const { error: fnError } = await supabase.functions.invoke("criar-acesso-blog", {
+    const { data, error: fnError } = await supabase.functions.invoke("criar-acesso-blog", {
       body: { psicanalista_id: p.id, acao },
     });
 
@@ -343,21 +342,25 @@ export default function AdminPsicanalistasContent({
       if (ctx && typeof ctx.json === "function") {
         try {
           const body = await ctx.clone().json();
-          if (body?.codigo) detalhe = `${detalhe} (${body.codigo})`;
-          if (body?.detalhe) detalhe = `${detalhe}: ${body.detalhe}`;
+          if (body?.codigo) detalhe = detalhe + " (" + body.codigo + ")";
+          if (body?.detalhe) detalhe = detalhe + ": " + body.detalhe;
         } catch {
-          // ignora corpo não-JSON
+          // ignora corpo nÃ£o-JSON
         }
       }
-      setError(
-        acao === "criar"
-          ? "Erro ao criar acesso: " + detalhe
-          : "Erro ao resetar senha: " + detalhe,
-      );
+      setError((acao === "criar" ? "Erro ao criar acesso: " : "Erro ao resetar senha: ") + detalhe);
       setIsLoading(false);
       return;
     }
 
+    const senhaTemporaria = (data as { senha_temporaria?: string } | null)?.senha_temporaria;
+    if (!senhaTemporaria) {
+      setError("A operaÃ§Ã£o foi concluÃ­da, mas a senha temporÃ¡ria nÃ£o foi retornada. Redefina o acesso antes de compartilhar.");
+      setIsLoading(false);
+      return;
+    }
+
+    window.alert("Acesso " + (acao === "criar" ? "criado" : "redefinido") + " para " + p.email + ".\n\nSenha temporÃ¡ria (exibida uma Ãºnica vez):\n" + senhaTemporaria + "\n\nCompartilhe por canal seguro e solicite a troca no primeiro acesso.");
     window.location.reload();
   }
 

@@ -88,7 +88,7 @@ export async function solicitarEscuta(
     };
   }
 
-  const resultado = (data ?? {}) as { status?: string; codigo?: string; responsavel_id?: string } | null;
+  const resultado = (data ?? {}) as { status?: string; codigo?: string; access_token?: string } | null;
 
   if (resultado?.status === "erro" && resultado?.codigo === "duplicado") {
     return {
@@ -118,10 +118,10 @@ export async function solicitarEscuta(
   // Dispara o matching imediatamente após o cadastro. A falha do matching
   // não invalida a solicitação já registrada; poderá ser tentado novamente
   // quando a pessoa consultar a página de acompanhamento.
-  if (resultado.responsavel_id) {
+  if (resultado.access_token) {
     const { error: matchingError } = await supabase.functions.invoke(
       "match-solicitacoes",
-      { body: { responsavel_id: resultado.responsavel_id } },
+      { body: { access_token: resultado.access_token } },
     );
 
     if (matchingError) {

@@ -54,12 +54,25 @@ function getWhatsAppLink(telefone: string | null) {
   return `https://wa.me/${numeros}?text=Ol%C3%A1%2C+vim+pelo+CPEPA+e+gostaria+de+agendar+uma+escuta.`;
 }
 
-export default function MinhasSolicitacoesContent({ responsavelId }: { responsavelId: string }) {
+export default function MinhasSolicitacoesContent() {
   const [matches, setMatches] = useState<Match[]>([]);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    void Promise.resolve().then(() => {
+      const token = window.location.hash.slice(1);
+      if (/^[0-9a-f]{64}$/i.test(token)) setAccessToken(token);
+      else {
+        setError("Use o link privado recebido ao concluir sua solicitação.");
+        setLoading(false);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!accessToken) return;
     async function fetchMatches() {
       try {
         const res = await fetch(
@@ -70,7 +83,7 @@ export default function MinhasSolicitacoesContent({ responsavelId }: { responsav
               "Content-Type": "application/json",
               Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}`,
             },
-            body: JSON.stringify({ responsavel_id: responsavelId }),
+            body: JSON.stringify({ access_token: accessToken }),
           }
         );
         const data = await res.json();
@@ -84,7 +97,7 @@ export default function MinhasSolicitacoesContent({ responsavelId }: { responsav
       }
     }
     fetchMatches();
-  }, [responsavelId]);
+  }, [accessToken]);
 
   if (loading) {
     return (
