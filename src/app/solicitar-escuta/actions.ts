@@ -36,7 +36,6 @@ export async function solicitarEscuta(
   const relacao = String(formData.get("relacao") ?? "") as TipoRelacao;
   const diaSemana = Number(formData.get("dia_semana"));
   const horaInicioRaw = String(formData.get("hora_inicio") ?? "");
-  const horaFimRaw = String(formData.get("hora_fim") ?? "");
   const modalidade = String(formData.get("modalidade") ?? "") as Modalidade;
   const mensagem = String(formData.get("mensagem") ?? "").trim();
   const lgpd = formData.get("lgpd_consent") === "on";
@@ -57,14 +56,12 @@ export async function solicitarEscuta(
   }
 
   const horaInicio = normalizarHora(horaInicioRaw);
-  const horaFim = normalizarHora(horaFimRaw);
-
-  if (!horaInicio || !horaFim || horaFim <= horaInicio) {
-    return {
-      status: "error",
-      message: "O horário de término deve ser posterior ao horário de início.",
-    };
+  if (!horaInicio) {
+    return { status: "error", message: "Informe um horário de início válido." };
   }
+  const [hora, minuto] = horaInicio.split(":").map(Number);
+  const inicioEmMinutos = hora * 60 + minuto;
+  const horaFim = `${String(Math.floor((inicioEmMinutos + 1) / 60) % 24).padStart(2, "0")}:${String((inicioEmMinutos + 1) % 60).padStart(2, "0")}:00`;
 
   const supabase = await createServerSupabaseClient();
 

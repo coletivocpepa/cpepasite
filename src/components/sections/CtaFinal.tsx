@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Decor from "@/components/Decor";
+import TrackedLink from "@/components/TrackedLink";
 
 export default function CtaFinal() {
   return (
@@ -17,12 +17,12 @@ export default function CtaFinal() {
           Fale sobre o que a experiência de cuidar produz em sua vida. Sem
           culpa, sem respostas prontas.
         </p>
-        <Link
+        <TrackedLink
           href="/solicitar-escuta"
           className="mt-9 inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-brand-950 transition-colors hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          Quero ser escutado
-        </Link>
+          Dar o primeiro passo
+        </TrackedLink>
       </div>
     </section>
   );

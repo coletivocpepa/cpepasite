@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 
 interface Psicanalista {
   id: string;
@@ -63,12 +64,12 @@ export default function PsicanalistaProfile({ psicanalista }: PsicanalistaProfil
               contato serve apenas para aproximação — sem cobranças e sem respostas
               prontas.
             </p>
-            <Link
+            <TrackedLink
               href="/solicitar-escuta"
               className="btn-primary inline-block"
             >
               Solicitar escuta com este psicanalista
-            </Link>
+            </TrackedLink>
           </div>
         </article>
       </div>

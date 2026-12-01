@@ -190,7 +190,7 @@ export default function AdminSolicitacoesContent({
                   </td>
                   <td className="px-4 py-4 text-sm text-brand-900/80">
                     {DIAS.find((d) => d.value === s.dia_semana)?.label} ·{" "}
-                    {formatHora(s.hora_inicio)} – {formatHora(s.hora_fim)}
+                    a partir das {formatHora(s.hora_inicio)}
                   </td>
                   <td className="px-4 py-4">
                     <span

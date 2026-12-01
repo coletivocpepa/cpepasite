@@ -8,6 +8,8 @@ const PERIODOS = [7, 30, 90];
 type Resumo = { total: number; unicos: number; hoje: number; ultimos_7_dias: number };
 type DiaVisitas = { dia: string; total: number; unicos: number };
 type PaginaVisitas = { path: string; total: number; unicos: number };
+type EventoFunil = { evento: string; sessoes: number };
+type Funil = { cta: number; inicio: number; concluidas: number };
 
 export default async function AdminAnalyticsPage({
   searchParams,
@@ -27,12 +29,14 @@ export default async function AdminAnalyticsPage({
   let resumo: Resumo = { total: 0, unicos: 0, hoje: 0, ultimos_7_dias: 0 };
   let porDia: DiaVisitas[] = [];
   let paginas: PaginaVisitas[] = [];
+  let funil: Funil = { cta: 0, inicio: 0, concluidas: 0 };
 
   if (isAdmin === true) {
-    const [resumoRes, porDiaRes, paginasRes] = await Promise.all([
+    const [resumoRes, porDiaRes, paginasRes, funilRes] = await Promise.all([
       supabase.rpc("resumo_visitas", { p_dias: periodo }),
       supabase.rpc("visitas_por_dia", { p_dias: periodo }),
       supabase.rpc("paginas_mais_vistas", { p_dias: periodo, p_limite: 25 }),
+      supabase.rpc("resumo_funil", { p_dias: periodo }),
     ]);
 
     if (resumoRes.error) {
@@ -48,6 +52,13 @@ export default async function AdminAnalyticsPage({
     resumo = resumoRes.data?.[0] ?? resumo;
     porDia = porDiaRes.data ?? [];
     paginas = paginasRes.data ?? [];
+    if (funilRes.error) console.error("[AdminAnalyticsPage] resumo_funil:", funilRes.error);
+    const eventos = (funilRes.data ?? []) as EventoFunil[];
+    funil = {
+      cta: eventos.find((e) => e.evento === "cta_solicitar_escuta")?.sessoes ?? 0,
+      inicio: eventos.find((e) => e.evento === "formulario_iniciado")?.sessoes ?? 0,
+      concluidas: eventos.find((e) => e.evento === "solicitacao_concluida")?.sessoes ?? 0,
+    };
   }
 
   return (
@@ -57,6 +68,7 @@ export default async function AdminAnalyticsPage({
       resumo={resumo}
       porDia={porDia}
       paginas={paginas}
+      funil={funil}
     />
   );
 }

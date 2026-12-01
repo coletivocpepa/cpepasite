@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import Decor from "@/components/Decor";
 import heroImage from "@/assets/images/imagemsite.png";
+import TrackedLink from "@/components/TrackedLink";
 
 export default function Hero() {
   return (
@@ -43,12 +43,12 @@ export default function Hero() {
           </p>
 
           <div className="mt-10 flex w-full max-w-md flex-col gap-4 sm:w-auto sm:flex-row lg:mx-0">
-            <Link
+            <TrackedLink
               href="/solicitar-escuta"
               className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-brand-950 transition-colors hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Quero ser escutado
-            </Link>
+              Solicitar escuta
+            </TrackedLink>
             <a
               href="#como-funciona"
               className="inline-flex items-center justify-center rounded-full border border-brand-300/40 px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:border-brand-200 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -57,7 +57,11 @@ export default function Hero() {
             </a>
           </div>
 
-          <p className="mt-12 font-serif text-xl italic text-brand-200/80">
+          <p className="mt-5 max-w-lg text-sm leading-relaxed text-brand-200/85 lg:mx-0">
+            O primeiro passo é simples: informe como podemos falar com você e quando costuma ter disponibilidade.
+          </p>
+
+          <p className="mt-8 font-serif text-xl italic text-brand-200/80">
             Quando todos perguntam pela criança, quem pergunta pelos pais?
           </p>
         </div>

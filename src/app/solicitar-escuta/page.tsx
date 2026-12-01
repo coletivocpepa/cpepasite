@@ -5,14 +5,14 @@ import SolicitarEscutaForm from "@/app/solicitar-escuta/SolicitarEscutaForm";
 export const metadata: Metadata = {
   title: "Solicitar Escuta",
   description:
-    "Solicite uma escuta psicanalítica no CPEPA. Informe seus horários preferidos e a modalidade para começarmos.",
+    "Dê o primeiro passo para solicitar uma escuta psicanalítica no CPEPA. Formulário simples e primeiro contato sem compromisso.",
 };
 
 const passos = [
   {
     titulo: "Você envia",
     texto:
-      "Preenche uma solicitação breve com seus dados e os horários em que conseguiria participar.",
+      "Preenche um formulário simples com seus dados e o melhor horário para começar.",
   },
   {
     titulo: "O CPEPA recebe",
@@ -43,12 +43,10 @@ export default function SolicitarEscutaPage() {
           <div className="section-lead mt-6 space-y-5">
             <p>
               Este é o primeiro passo para encontrar um espaço de escuta.
-              Informe seus horários preferidos e a modalidade — online ou
-              presencial. Nada precisa estar perfeitamente definido.
+              Você não precisa explicar tudo agora. Basta deixar seus dados e indicar um dia, um horário de início e a modalidade que prefere.
             </p>
             <p>
-              O CPEPA entra em contato a partir da sua solicitação para
-              combinar os próximos passos, de forma simples e transparente.
+              O CPEPA recebe sua solicitação e entra em contato para conversar sobre os próximos passos. Sem compromisso nesta primeira etapa.
             </p>
           </div>
 

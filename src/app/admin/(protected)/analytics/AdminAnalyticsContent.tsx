@@ -21,12 +21,19 @@ interface PaginaVisitas {
   unicos: number;
 }
 
+interface Funil {
+  cta: number;
+  inicio: number;
+  concluidas: number;
+}
+
 interface AdminAnalyticsContentProps {
   periodo: number;
   isAdmin: boolean;
   resumo: Resumo;
   porDia: DiaVisitas[];
   paginas: PaginaVisitas[];
+  funil: Funil;
 }
 
 const PERIODOS = [7, 30, 90];
@@ -87,6 +94,7 @@ export default function AdminAnalyticsContent({
   resumo,
   porDia,
   paginas,
+  funil,
 }: AdminAnalyticsContentProps) {
   const cards = [
     { label: "Visitas no período", value: resumo.total, icon: "👁️" },
@@ -154,6 +162,28 @@ export default function AdminAnalyticsContent({
           </div>
         ))}
       </div>
+
+      <section className="mb-10 rounded-2xl border border-brand-100 bg-white p-6 shadow-sm">
+        <div className="mb-5">
+          <h2 className="font-serif text-xl font-semibold text-brand-950">Funil de solicitação de escuta</h2>
+          <p className="mt-1 text-sm text-brand-700/70">Pessoas únicas por etapa nos últimos {periodo} dias. Os dados começam a ser coletados após a aplicação da migration.</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { label: "Cliques em solicitar escuta", value: funil.cta },
+            { label: "Formulários iniciados", value: funil.inicio },
+            { label: "Solicitações concluídas", value: funil.concluidas },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl bg-brand-50 p-4">
+              <p className="text-sm text-brand-700/75">{item.label}</p>
+              <p className="mt-2 text-2xl font-bold text-brand-950">{item.value.toLocaleString("pt-BR")}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-sm text-brand-700/75">
+          Conversão de formulário iniciado para concluído: {funil.inicio > 0 ? `${Math.round((funil.concluidas / funil.inicio) * 100)}%` : "—"}
+        </p>
+      </section>
 
       <section className="mb-10 rounded-2xl border border-brand-100 bg-white p-6 shadow-sm">
         <h2 className="mb-6 font-serif text-xl font-semibold text-brand-950">

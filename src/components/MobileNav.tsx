@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { navItems } from "@/components/Header";
+import TrackedLink from "@/components/TrackedLink";
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -41,7 +42,7 @@ export default function MobileNav() {
         <nav
           id="menu-mobile"
           aria-label="Menu móvel"
-          className="absolute inset-x-0 top-24 border-b border-brand-100 bg-white px-6 py-6 shadow-lg"
+          className="absolute inset-x-0 top-20 border-b border-brand-100 bg-white px-5 py-4 shadow-lg"
         >
           <ul className="space-y-1">
             {isHome &&
@@ -50,7 +51,7 @@ export default function MobileNav() {
                   <a
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-base font-medium text-brand-900 transition-colors hover:bg-brand-50"
+                    className="block rounded-lg px-3 py-2 text-center text-sm font-medium text-brand-800 transition-colors hover:bg-brand-50"
                   >
                     {item.label}
                   </a>
@@ -60,24 +61,24 @@ export default function MobileNav() {
           <Link
             href="/blog"
             onClick={() => setOpen(false)}
-            className="mt-2 block rounded-lg px-3 py-2 text-base font-medium text-brand-900 transition-colors hover:bg-brand-50"
+            className="mt-1 block rounded-lg px-3 py-2 text-center text-sm font-medium text-brand-800 transition-colors hover:bg-brand-50"
           >
             Blog
           </Link>
           <Link
             href="/ebook"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2 text-base font-medium text-brand-900 transition-colors hover:bg-brand-50"
+            className="block rounded-lg px-3 py-2 text-center text-sm font-medium text-brand-800 transition-colors hover:bg-brand-50"
           >
             E-book
           </Link>
-          <Link
+          <TrackedLink
             href="/solicitar-escuta"
             onClick={() => setOpen(false)}
-            className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-brand-800 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-brand-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
           >
-            Quero ser escutado
-          </Link>
+            Solicitar escuta
+          </TrackedLink>
         </nav>
       )}
     </div>

@@ -183,3 +183,20 @@ ou colar o conteúdo no SQL Editor do Supabase (dashboard).
 > As quatro migrations acima já estão aplicadas no projeto
 > `xeglpwjgyyzzfqurdauf` e registradas em
 > `supabase_migrations.schema_migrations`, então o `db push` não as reaplica.
+
+
+## Funil de conversão de solicitações
+
+A migration `20261201000001_analytics_funil_conversao.sql` acrescenta o funil com eventos first-party, vinculados somente ao cookie aleatório `cpepa_sid`:
+
+- `cta_solicitar_escuta`: clique em um CTA que leva ao formulário de solicitação;
+- `formulario_iniciado`: primeiro foco em um campo do formulário na sessão;
+- `solicitacao_concluida`: resposta de sucesso da RPC `solicitar_escuta`.
+
+O navegador envia apenas o nome do evento. A API `/api/analytics/evento` obtém o identificador de sessão do cookie HttpOnly e chama `registrar_evento_funil()`. Não envia nome, e-mail, telefone, modalidade, disponibilidade nem texto do formulário. A tabela `public.eventos_funil` tem RLS habilitada e não possui política de leitura pública. A RPC `resumo_funil()` verifica `public.is_admin()` antes de retornar contagens distintas por sessão.
+
+Os eventos repetidos do mesmo tipo na mesma sessão são deduplicados em uma janela de 10 minutos. O painel exibe cliques, inícios, conclusões e a razão entre conclusões e inícios, nos períodos disponíveis. Os números começam a contar somente depois de aplicar a migration; não há retroatividade.
+
+**Importante:** a chamada de registro pode ser feita por usuários anônimos, pois o site é público. Como qualquer analytics client-side, os números indicam comportamento observado e não constituem prova antifraude; o acesso à leitura dos indicadores é restrito a administradores.
+
+Para ativar, aplique também `supabase/migrations/20261201000001_analytics_funil_conversao.sql` no projeto Supabase antes do deploy do código. Não executar `db push` sem revisar o conjunto de migrations pendentes.

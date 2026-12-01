@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import TrackedLink from "@/components/TrackedLink";
 import MinhasSolicitacoesContent from "./MinhasSolicitacoesContent";
 
 export default async function MinhasSolicitacoesPage({
@@ -30,9 +31,9 @@ export default async function MinhasSolicitacoesPage({
               Para ver suas solicitações, acesse pelo link recebido após o
               envio do formulário.
             </p>
-            <a href="/solicitar-escuta" className="btn-secondary mt-6 inline-block">
+            <TrackedLink href="/solicitar-escuta" className="btn-secondary mt-6 inline-block">
               Fazer nova solicitação
-            </a>
+            </TrackedLink>
           </div>
         )}
       </div>

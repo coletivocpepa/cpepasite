@@ -149,7 +149,7 @@ export default function MinhasSolicitacoesContent({ responsavelId }: { responsav
                 {labelDia(solicitado.dia_semana)}
               </span>
               <span className="px-3 py-1 rounded-full bg-brand-100 text-brand-900 font-medium">
-                {formatHora(solicitado.hora_inicio)} – {formatHora(solicitado.hora_fim)}
+                A partir das {formatHora(solicitado.hora_inicio)}
               </span>
               <span
                 className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -169,8 +169,7 @@ export default function MinhasSolicitacoesContent({ responsavelId }: { responsav
               >
                 <p className="text-sm leading-relaxed text-amber-900">
                   O horário que você solicitou ({" "}
-                  {labelDia(solicitado.dia_semana)}, {formatHora(solicitado.hora_inicio)} –{" "}
-                  {formatHora(solicitado.hora_fim)}) não está disponível no
+                  {labelDia(solicitado.dia_semana)}, a partir das {formatHora(solicitado.hora_inicio)}) não está disponível no
                   momento. Indicamos abaixo os horários mais próximos
                   disponíveis no CPEPA.
                 </p>

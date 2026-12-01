@@ -562,6 +562,14 @@ export interface Database {
         Args: { p_dias?: number; p_limite?: number };
         Returns: { path: string; total: number; unicos: number }[];
       };
+      registrar_evento_funil: {
+        Args: { p_evento: string; p_session_id: string };
+        Returns: undefined;
+      };
+      resumo_funil: {
+        Args: { p_dias?: number };
+        Returns: { evento: string; sessoes: number }[];
+      };
       resumo_visitas: {
         Args: { p_dias?: number };
         Returns: {

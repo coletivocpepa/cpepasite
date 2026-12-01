@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { navItems } from "@/components/Header";
+import TrackedLink from "@/components/TrackedLink";
 import cpepaLogo from "@/assets/logos/CPEPA_LOGO_Trans.png";
 
 export default function Footer() {
@@ -32,12 +33,12 @@ export default function Footer() {
           <ul className="mt-4 space-y-2">
             {navItems.map((item) => (
               <li key={item.href}>
-                <a
-                  href={item.href}
+                <Link
+                  href={`/${item.href}`}
                   className="text-sm text-brand-200 transition-colors hover:text-white"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
             <li>
@@ -65,28 +66,28 @@ export default function Footer() {
           </p>
           <ul className="mt-4 space-y-2">
             <li>
-              <Link
+              <TrackedLink
                 href="/solicitar-escuta"
                 className="text-sm text-brand-200 transition-colors hover:text-white"
               >
                 Solicitar escuta
-              </Link>
+              </TrackedLink>
             </li>
             <li>
-              <a
-                href="#como-funciona"
+              <Link
+                href="/#como-funciona"
                 className="text-sm text-brand-200 transition-colors hover:text-white"
               >
                 Como funciona
-              </a>
+              </Link>
             </li>
             <li>
-              <a
-                href="#valor-simbolico"
+              <Link
+                href="/#valor-simbolico"
                 className="text-sm text-brand-200 transition-colors hover:text-white"
               >
                 Valor simbólico
-              </a>
+              </Link>
             </li>
           </ul>
         </div>

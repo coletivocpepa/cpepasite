@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useRef, useState, FormEvent } from "react";
+import { registrarEventoFunil } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -47,6 +48,7 @@ export default function SolicitarEscutaForm() {
   const router = useRouter();
   const [state, setState] = useState<{ status: "idle" | "error" | "success" | "redirecting"; message?: string }>({ status: "idle" });
   const [pending, setPending] = useState(false);
+  const formularioIniciado = useRef(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,9 +61,8 @@ export default function SolicitarEscutaForm() {
     const relacao = String(formData.get("relacao") ?? "") as "mae" | "pai" | "responsavel";
     const diaSemana = Number(formData.get("dia_semana"));
     const horaInicioRaw = String(formData.get("hora_inicio") ?? "");
-    const horaFimRaw = String(formData.get("hora_fim") ?? "");
     const modalidade = String(formData.get("modalidade") ?? "") as "online" | "presencial";
-    const mensagem = String(formData.get("mensagem") ?? "").trim();
+    const mensagem = "";
     const lgpd = formData.get("lgpd_consent") === "on";
 
     if (
@@ -80,15 +81,16 @@ export default function SolicitarEscutaForm() {
     }
 
     const horaInicio = normalizarHora(horaInicioRaw);
-    const horaFim = normalizarHora(horaFimRaw);
-
-    if (!horaInicio || !horaFim || horaFim <= horaInicio) {
-      setState({
-        status: "error",
-        message: "O horário de término deve ser posterior ao horário de início.",
-      });
+    if (!horaInicio) {
+      setState({ status: "error", message: "Informe um horário de início válido." });
       return;
     }
+    // O banco ainda mantém hora_fim por compatibilidade com o modelo atual.
+    // Um minuto técnico representa o horário pretendido como ponto de início;
+    // a duração da sessão será combinada posteriormente com o CPEPA.
+    const [hora, minuto] = horaInicio.split(":").map(Number);
+    const inicioEmMinutos = hora * 60 + minuto;
+    const fimTecnico = `${String(Math.floor((inicioEmMinutos + 1) / 60) % 24).padStart(2, "0")}:${String((inicioEmMinutos + 1) % 60).padStart(2, "0")}:00`;
 
     setPending(true);
     setState({ status: "idle" });
@@ -105,7 +107,7 @@ export default function SolicitarEscutaForm() {
         p_lgpd_consent: true,
         p_dia_semana: diaSemana,
         p_hora_inicio: horaInicio,
-        p_hora_fim: horaFim,
+        p_hora_fim: fimTecnico,
         p_modalidade: modalidade,
         p_mensagem: mensagem || null,
       });
@@ -129,6 +131,8 @@ export default function SolicitarEscutaForm() {
         });
         return;
       }
+
+      registrarEventoFunil("solicitacao_concluida");
 
       // Sucesso - redireciona para página de acompanhamento
       const responsavelId = resultado.responsavel_id;
@@ -176,7 +180,15 @@ export default function SolicitarEscutaForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-brand-100 bg-white p-8">
+    <form
+      onSubmit={handleSubmit}
+      onFocusCapture={() => {
+        if (!formularioIniciado.current) {
+          formularioIniciado.current = true;
+          registrarEventoFunil("formulario_iniciado");
+        }
+      }}
+      className="rounded-2xl border border-brand-100 bg-white p-6 shadow-sm sm:p-8">
       {state.status === "error" && (
         <div
           role="alert"
@@ -185,6 +197,8 @@ export default function SolicitarEscutaForm() {
           {state.message}
         </div>
       )}
+
+      <p className="mb-6 text-sm leading-relaxed text-brand-700/80">Não é necessário contar sua história agora. Preencha apenas o essencial para que o CPEPA possa entrar em contato.</p>
 
       <fieldset>
         <legend className="font-serif text-lg font-semibold text-brand-950">
@@ -224,7 +238,7 @@ export default function SolicitarEscutaForm() {
 
           <div>
             <label htmlFor="telefone" className="label">
-              Telefone
+              Telefone / WhatsApp
             </label>
             <input
               id="telefone"
@@ -325,31 +339,9 @@ export default function SolicitarEscutaForm() {
             />
           </div>
 
-          <div>
-            <label htmlFor="hora_fim" className="label">
-              Horário de término
-            </label>
-            <input
-              id="hora_fim"
-              name="hora_fim"
-              type="time"
-              required
-              className="input"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="mensagem" className="label">
-              Algo que queira compartilhar
-            </label>
-            <textarea
-              id="mensagem"
-              name="mensagem"
-              rows={4}
-              className="input resize-y"
-              placeholder="Opcional. Se quiser, conte um pouco sobre o que você tem vivido."
-            />
-          </div>
+          <p className="sm:col-span-2 text-xs leading-relaxed text-brand-700/75">
+            Informe apenas o horário em que prefere começar. A duração e os demais detalhes serão combinados no primeiro contato.
+          </p>
         </div>
       </fieldset>
 
@@ -371,9 +363,9 @@ export default function SolicitarEscutaForm() {
       <button
         type="submit"
         disabled={pending}
-        className="btn-primary mt-6 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="btn-primary mt-6 w-full py-3.5 text-base disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Enviando…" : "Enviar solicitação"}
+        {pending ? "Enviando…" : "Quero solicitar uma escuta"}
       </button>
 
       <p className="mt-4 text-xs leading-relaxed text-brand-700/70">

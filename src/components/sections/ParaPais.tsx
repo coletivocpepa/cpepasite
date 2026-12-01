@@ -1,4 +1,5 @@
 import Decor from "@/components/Decor";
+import TrackedLink from "@/components/TrackedLink";
 
 const publico = [
   "mães de pessoas autistas",
@@ -51,6 +52,11 @@ export default function ParaPais() {
             ))}
           </ul>
         </aside>
+        <div className="lg:col-span-2 flex justify-center lg:justify-start">
+          <TrackedLink href="/solicitar-escuta" className="btn-primary">
+            Quero dar o primeiro passo
+          </TrackedLink>
+        </div>
       </div>
     </section>
   );
