@@ -287,13 +287,18 @@ Deno.serve(async (req) => {
         return a.id.localeCompare(b.id);
       });
 
+      // No fallback, indicar no máximo dois profissionais distintos,
+      // priorizados pela proximidade de dia e horário.
       let alternativas = 0;
+      const profissionaisIndicados = new Set<string>();
       for (const disp of ordenados) {
-        if (alternativas >= 3) break;
+        if (alternativas >= 2) break;
+        if (profissionaisIndicados.has(disp.psicanalista.id)) continue;
 
         const ok = await ensureIndicacao(sol.id, disp.psicanalista.id, disp.id);
         if (!ok) continue;
 
+        profissionaisIndicados.add(disp.psicanalista.id);
         alternativas += 1;
         allMatches.push({
           solicitacao_id: sol.id,

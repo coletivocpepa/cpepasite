@@ -88,7 +88,7 @@ export async function solicitarEscuta(
     };
   }
 
-  const resultado = (data ?? {}) as { status?: string; codigo?: string } | null;
+  const resultado = (data ?? {}) as { status?: string; codigo?: string; responsavel_id?: string } | null;
 
   if (resultado?.status === "erro" && resultado?.codigo === "duplicado") {
     return {
@@ -113,6 +113,22 @@ export async function solicitarEscuta(
       message:
         "Não foi possível registrar sua solicitação neste momento. Tente novamente.",
     };
+  }
+
+  // Dispara o matching imediatamente após o cadastro. A falha do matching
+  // não invalida a solicitação já registrada; poderá ser tentado novamente
+  // quando a pessoa consultar a página de acompanhamento.
+  if (resultado.responsavel_id) {
+    const { error: matchingError } = await supabase.functions.invoke(
+      "match-solicitacoes",
+      { body: { responsavel_id: resultado.responsavel_id } },
+    );
+
+    if (matchingError) {
+      console.error("[solicitarEscuta] Matching imediato não executado:", matchingError);
+    }
+  } else {
+    console.error("[solicitarEscuta] RPC não retornou responsavel_id; matching imediato ignorado.");
   }
 
   return {
